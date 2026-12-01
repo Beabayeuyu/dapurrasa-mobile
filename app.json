@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "DapurRasa",
+    "slug": "dapurrasa-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "dapurrasa",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "android": {
+      "package": "com.dapurrasa.mobile",
+      "versionCode": 1,
+      "permissions": [
+        "INTERNET"
+      ]
+    }
+  }
+}

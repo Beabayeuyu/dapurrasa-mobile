@@ -1,0 +1,44 @@
+﻿Starting project at C:\Users\User\Documents\opencode-project\stitch_food_commerce_react_app
+Metro is running in CI mode, reloads are disabled. Remove CI=true to enable watch mode.
+Starting Metro Bundler
+ÔÇ║ Opening exp://127.0.0.1:8082 on medium_phone
+Waiting on http://localhost:8082
+Logs for your project will appear below.
+node.exe : CommandError: Input is required, but 'npx expo' is in non-interactive mode.
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (CommandError: I...teractive mode.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Use the EXPO_TOKEN environment variable to authenticate in CI (Learn more: 
+https://docs.expo.dev/accounts/programmatic-access/)
+CommandError: Input is required, but 'npx expo' is in non-interactive mode.
+Use the EXPO_TOKEN environment variable to authenticate in CI (Learn more: 
+https://docs.expo.dev/accounts/programmatic-access/)
+Android node_modules\expo\AppEntry.js ÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæ  0.0% (0/1)
+Android node_modules\expo\AppEntry.js ÔûôÔûôÔûôÔûôÔûôÔûôÔûôÔûôÔûôÔûæÔûæÔûæÔûæÔûæÔûæÔûæ 57.7% (115/234)
+Android node_modules\expo\AppEntry.js ÔûôÔûôÔûôÔûôÔûôÔûôÔûôÔûôÔûôÔûôÔûôÔûôÔûôÔûôÔûôÔûæ 99.7% (777/778)
+Android Bundled 7612ms node_modules\expo\AppEntry.js (778 modules)
+Android node_modules\expo\AppEntry.js ÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæ  0.0% (0/1)
+Android Bundled 55ms node_modules\expo\AppEntry.js (1 module)
+CommandError: Input is required, but 'npx expo' is in non-interactive mode.
+Use the EXPO_TOKEN environment variable to authenticate in CI (Learn more: 
+https://docs.expo.dev/accounts/programmatic-access/)
+CommandError: Input is required, but 'npx expo' is in non-interactive mode.
+Use the EXPO_TOKEN environment variable to authenticate in CI (Learn more: 
+https://docs.expo.dev/accounts/programmatic-access/)
+CommandError: Input is required, but 'npx expo' is in non-interactive mode.
+Use the EXPO_TOKEN environment variable to authenticate in CI (Learn more: 
+https://docs.expo.dev/accounts/programmatic-access/)
+CommandError: Input is required, but 'npx expo' is in non-interactive mode.
+Use the EXPO_TOKEN environment variable to authenticate in CI (Learn more: 
+https://docs.expo.dev/accounts/programmatic-access/)
+CommandError: Input is required, but 'npx expo' is in non-interactive mode.
+Use the EXPO_TOKEN environment variable to authenticate in CI (Learn more: 
+https://docs.expo.dev/accounts/programmatic-access/)
+CommandError: Input is required, but 'npx expo' is in non-interactive mode.
+Use the EXPO_TOKEN environment variable to authenticate in CI (Learn more: 
+https://docs.expo.dev/accounts/programmatic-access/)
+Android node_modules\expo\AppEntry.js ÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæÔûæ  0.0% (0/1)
+Android Bundled 117ms node_modules\expo\AppEntry.js (1 module)
