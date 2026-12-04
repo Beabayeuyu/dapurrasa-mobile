@@ -5,6 +5,7 @@ Proyek Android untuk aplikasi DapurRasa berdasarkan file desain HTML dalam arsip
 ## Isi proyek
 - `App.js` — aplikasi React Native, tab navigasi Android, pemuat halaman lokal.
 - `assets/screens/` — halaman HTML sumber untuk Beranda, Kategori, Promo, Profil, dan Login.
+- `backend/` — REST API Node.js + Express + MySQL untuk autentikasi (register/login), profil, homepage, dan katalog. Lihat `backend/README.md`.
 - `docs/skema_database_mysql_dapurrasa.md` — skema MySQL dari arsip sumber.
 - `docs/diagrams/` — diagram **Business Flow** dan **ERD** dalam format draw.io (`.drawio`), lihat `docs/diagrams/README.md`.
 - `eas.json` — konfigurasi build APK internal dan Android App Bundle (AAB).
@@ -14,7 +15,68 @@ Shell aplikasi, status bar, safe area, dan navigasi tab menggunakan React Native
 
 Beberapa halaman sumber menggunakan Tailwind CDN, Google Fonts, Material Symbols, dan gambar eksternal. Koneksi internet diperlukan untuk memuat resource eksternal tersebut. HTML utama tetap disimpan di dalam aplikasi.
 
-Skema MySQL disertakan sebagai referensi. Arsip tidak menyediakan backend/API yang siap dijalankan; autentikasi, katalog real-time, checkout, pembayaran, dan sinkronisasi database perlu dihubungkan ke backend sebelum digunakan sebagai layanan produksi.
+Skema MySQL disertakan sebagai referensi. Folder `backend/` berisi API awal yang sudah menghubungkan autentikasi dan data homepage ke database. Fitur seperti keranjang, checkout, pembayaran, dan CMS admin belum diimplementasikan.
+
+## Backend API
+
+Backend berada di `backend/` dan memakai Node.js + Express + MySQL.
+
+Menjalankan:
+
+```bash
+cd backend
+npm install
+copy .env.example .env
+npm run db:init
+npm run dev
+```
+
+Akun demo setelah `db:init`:
+
+- Email: `demo@dapurrasa.id`
+- Password: `Password123!`
+
+Endpoint awal yang tersedia:
+
+- `POST /api/auth/register` — daftar dengan email atau nomor telepon
+- `POST /api/auth/login` — masuk dan mendapatkan JWT
+- `GET /api/auth/me` — profil pengguna (Bearer token)
+- `PATCH /api/auth/me` — perbarui nama, email/telepon, alamat, kota, dan kode pos
+- `POST /api/auth/me/avatar` — unggah foto profil (JPG/PNG/WebP, maks. 5 MB)
+- `GET /api/home` — banner, kategori, menu terlaris, promo, dan wallet
+- `GET /api/categories`, `GET /api/products`, `GET /api/products/:idOrSlug`
+- `GET /api/banners`, `GET /api/promotions`, `GET /api/settings`
+- `GET /health` — status server dan database
+
+Dokumentasi lengkap, contoh request/response, dan panduan integrasi frontend ada di `backend/README.md`.
+
+### Menghubungkan aplikasi ke API
+
+Halaman login/daftar di `assets/screens/login.html` sudah memanggil API dan menyimpan JWT. Setelah berhasil masuk atau daftar, aplikasi otomatis berpindah ke tab Beranda melalui jembatan `ReactNativeWebView`.
+
+Halaman **Profil** (`assets/screens/profile.html`) juga sudah tersinkron dengan akun:
+- Menampilkan nama, email/nomor telepon, alamat, saldo RasaPay, dan koin dari `GET /api/auth/me`.
+- Tombol **Ubah Profil & Data Diri** membuka form untuk mengubah data kapan saja, lalu menyimpannya lewat `PATCH /api/auth/me`.
+- Klik foto profil (atau ikon kamera) membuka panel unggah foto; foto dikirim ke `POST /api/auth/me/avatar`, disimpan ke CDN (Cloudinary) atau disk lokal saat development, dan URL-nya disimpan ke database.
+- Data di header, kartu profil, dan ringkasan wallet ikut diperbarui tanpa perlu memuat ulang aplikasi.
+- Tombol keluar menghapus sesi dan kembali ke halaman Masuk.
+
+Alamat API diatur lewat `EXPO_PUBLIC_API_URL`:
+
+```dotenv
+# .env di root proyek
+EXPO_PUBLIC_API_URL=http://10.0.2.2:4000
+```
+
+- Emulator Android: `http://10.0.2.2:4000`
+- Perangkat fisik: `http://IP-LAN-KOMPUTER:4000`, misalnya `http://192.168.1.10:4000`
+- Browser/Postman: `http://localhost:4000`
+
+Setelah mengubah `.env`, hentikan lalu jalankan ulang Expo dengan cache bersih:
+
+```bash
+npx expo start --clear
+```
 
 ## Menjalankan secara lokal
 Persyaratan:

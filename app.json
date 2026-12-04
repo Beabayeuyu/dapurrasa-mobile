@@ -12,6 +12,7 @@
     "android": {
       "package": "com.dapurrasa.mobile",
       "versionCode": 1,
+      "usesCleartextTraffic": true,
       "permissions": [
         "INTERNET"
       ]

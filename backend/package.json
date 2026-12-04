@@ -1,0 +1,31 @@
+{
+  "name": "dapurrasa-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "REST API backend untuk aplikasi DapurRasa (auth, katalog, dan homepage).",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:init": "node src/db/init.js",
+    "test": "node --test",
+    "check": "node scripts/check-syntax.js"
+  },
+  "engines": {
+    "node": ">=20.19.4"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.2.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.1",
+    "multer": "^2.5.0",
+    "mysql2": "^3.15.3",
+    "zod": "^4.6.7"
+  }
+}

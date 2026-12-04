@@ -15,12 +15,15 @@ const PAGES = {
 };
 const ORDER = ['home', 'category', 'promo', 'profile', 'login'];
 
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:4000';
+
 function AppContent() {
   const insets = useSafeAreaInsets();
   const [active, setActive] = useState('home');
   const [pageUris, setPageUris] = useState({});
   const [loading, setLoading] = useState(true);
   const [webKey, setWebKey] = useState(0);
+  const [auth, setAuth] = useState(null);
 
   useEffect(() => {
     let mounted = true;
@@ -56,6 +59,9 @@ function AppContent() {
 
   const currentUri = pageUris[active];
   const injected = `
+    window.__DAPURRASA_API_BASE__ = ${JSON.stringify(API_BASE_URL)};
+    window.__DAPURRASA_AUTH__ = ${JSON.stringify(auth)};
+    window.__DAPURRASA_TOKEN__ = ${JSON.stringify(auth ? auth.token : null)};
     (function() {
       function adjustPage() {
         try {
@@ -72,6 +78,49 @@ function AppContent() {
     })();
     true;
   `;
+
+  const handleWebViewMessage = (event) => {
+    try {
+      const message = JSON.parse(event.nativeEvent.data);
+      if (!message || !message.type) {
+        return;
+      }
+
+      if (message.type === 'AUTH_SUCCESS') {
+        setAuth({
+          token: message.token || null,
+          user: message.user || null,
+          wallet: message.wallet || null,
+        });
+        setActive('home');
+        setWebKey((key) => key + 1);
+        return;
+      }
+
+      if (message.type === 'PROFILE_UPDATED') {
+        setAuth((previous) => ({
+          token: previous ? previous.token : null,
+          user: message.user || (previous ? previous.user : null),
+          wallet: message.wallet || (previous ? previous.wallet : null),
+        }));
+        return;
+      }
+
+      if (message.type === 'AUTH_LOGOUT') {
+        setAuth(null);
+        setActive('login');
+        setWebKey((key) => key + 1);
+        return;
+      }
+
+      if (message.type === 'NAVIGATE' && PAGES[message.target]) {
+        setActive(message.target);
+        setWebKey((key) => key + 1);
+      }
+    } catch (error) {
+      console.warn('Pesan WebView tidak dapat diproses:', event.nativeEvent.data);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
@@ -98,6 +147,7 @@ function AppContent() {
             )}
             injectedJavaScript={injected}
             injectedJavaScriptBeforeContentLoaded={injected}
+            onMessage={handleWebViewMessage}
             allowFileAccess
             allowFileAccessFromFileURLs
             allowUniversalAccessFromFileURLs
