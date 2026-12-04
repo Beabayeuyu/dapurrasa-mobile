@@ -6,6 +6,7 @@ Proyek Android untuk aplikasi DapurRasa berdasarkan file desain HTML dalam arsip
 - `App.js` — aplikasi React Native, tab navigasi Android, pemuat halaman lokal.
 - `assets/screens/` — halaman HTML sumber untuk Beranda, Kategori, Promo, Profil, dan Login.
 - `docs/skema_database_mysql_dapurrasa.md` — skema MySQL dari arsip sumber.
+- `docs/diagrams/` — diagram **Business Flow** dan **ERD** dalam format draw.io (`.drawio`), lihat `docs/diagrams/README.md`.
 - `eas.json` — konfigurasi build APK internal dan Android App Bundle (AAB).
 
 ## Catatan arsitektur
