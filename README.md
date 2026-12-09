@@ -57,7 +57,7 @@ Halaman login/daftar di `assets/screens/login.html` sudah memanggil API dan meny
 Halaman **Profil** (`assets/screens/profile.html`) juga sudah tersinkron dengan akun:
 - Menampilkan nama, email/nomor telepon, alamat, saldo RasaPay, dan koin dari `GET /api/auth/me`.
 - Tombol **Ubah Profil & Data Diri** membuka form untuk mengubah data kapan saja, lalu menyimpannya lewat `PATCH /api/auth/me`.
-- Klik foto profil (atau ikon kamera) membuka panel unggah foto; foto dikirim ke `POST /api/auth/me/avatar`, disimpan ke CDN (Cloudinary) atau disk lokal saat development, dan URL-nya disimpan ke database.
+- Klik foto profil (atau ikon kamera) membuka panel unggah foto. Tombol **Pilih dari Perangkat** / **Unggah Foto** membuka pemilih file bawaan perangkat (galeri/penyimpanan Android, atau dialog file saat halaman dijalankan di komputer), dan foto juga bisa dijatuhkan (drag & drop) ke panel. Setelah foto dipilih, tekan **Unggah Foto** untuk mengirimkannya. Foto dikirim ke `POST /api/auth/me/avatar`, disimpan ke CDN (Cloudinary) atau disk lokal saat development, dan URL-nya disimpan ke database.
 - Data di header, kartu profil, dan ringkasan wallet ikut diperbarui tanpa perlu memuat ulang aplikasi.
 - Tombol keluar menghapus sesi dan kembali ke halaman Masuk.
 

@@ -73,6 +73,8 @@ DB_PORT=3306
 DB_USER=root
 DB_PASSWORD=isi_password_mysql_anda
 DB_NAME=dapurrasa
+DB_CONNECTION_LIMIT=10
+DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true
 JWT_SECRET=ganti-dengan-string-acak-minimal-32-karakter
 ```
 
@@ -671,4 +673,4 @@ Jika `db:init` gagal:
 - Pastikan service MySQL berjalan.
 - Periksa `DB_USER`, `DB_PASSWORD`, `DB_HOST`, dan `DB_PORT` di `backend/.env`.
 - Pastikan user MySQL memiliki izin membuat database.
-- Untuk MySQL 8, pastikan `caching_sha2_password` / koneksi TLS sesuai konfigurasi server.
+- Untuk MySQL 8+ dengan `caching_sha2_password` pada koneksi lokal tanpa TLS, set `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true` (default aktif saat development). Untuk production, gunakan TLS atau konfigurasi public key server.

@@ -81,6 +81,12 @@ const env = {
     password: process.env.DB_PASSWORD || '',
     database: required('DB_NAME'),
     connectionLimit: positiveInt('DB_CONNECTION_LIMIT', 10),
+    // MySQL 8+ memakai caching_sha2_password. Untuk koneksi lokal tanpa TLS,
+    // driver perlu mengambil public key agar autentikasi tidak gagal.
+    allowPublicKeyRetrieval:
+      process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === undefined
+        ? !isProduction
+        : String(process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL).toLowerCase() === 'true',
   },
   jwt: {
     secret: jwtSecret,

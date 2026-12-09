@@ -293,15 +293,16 @@
 </div>
 <div class="mt-4 flex flex-col items-center gap-3">
 <img id="avatar-preview" alt="Pratinjau foto profil" class="w-28 h-28 rounded-full object-cover shadow-[0_6px_16px_rgba(158,61,0,0.18)] ring-4 ring-primary-fixed" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">
-<input id="avatar-file-input" accept="image/jpeg,image/png,image/webp" class="hidden" type="file">
-<button id="avatar-pick-btn" class="rounded-full bg-surface-container px-4 py-2.5 font-label-lg text-label-lg text-on-surface flex items-center justify-center gap-2" type="button">
+<input id="avatar-file-input" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;" type="file">
+<button id="avatar-pick-btn" class="rounded-full bg-surface-container px-4 py-2.5 font-label-lg text-label-lg text-on-surface flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-transform" type="button">
 <span class="material-symbols-outlined text-[18px]">photo_library</span>
-<span>Pilih Foto</span>
+<span>Pilih dari Perangkat</span>
 </button>
+<p class="text-center font-body-sm text-body-sm text-on-surface-variant">Pilih foto dari galeri, penyimpanan, atau komputer/PC Anda.</p>
 <div id="avatar-upload-message" class="hidden w-full rounded-xl border px-space-md py-space-sm font-body-sm"></div>
 <div class="flex w-full gap-2 pt-1">
 <button class="flex-1 rounded-full bg-surface-container py-3 font-label-lg text-label-lg text-on-surface" data-close-avatar="true" type="button">Batal</button>
-<button id="avatar-upload-btn" class="flex-1 rounded-full bg-primary py-3 font-label-lg text-label-lg font-bold text-on-primary flex items-center justify-center gap-2 disabled:opacity-50" disabled type="button">
+<button id="avatar-upload-btn" class="flex-1 rounded-full bg-primary py-3 font-label-lg text-label-lg font-bold text-on-primary flex items-center justify-center gap-2 disabled:opacity-50" type="button">
 <span>Unggah Foto</span>
 </button>
 </div>
@@ -668,7 +669,37 @@
   const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
   const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
   let pendingAvatarFile = null;
+  let pendingAvatarMime = null;
   let previewObjectUrl = null;
+
+  function resetAvatarInput() {
+    const input = document.getElementById('avatar-file-input');
+    if (input) {
+      input.value = '';
+    }
+  }
+
+  function inferAvatarMimeType(file) {
+    const declared = String((file && file.type) || '').toLowerCase();
+    if (ALLOWED_AVATAR_TYPES.includes(declared)) {
+      return declared;
+    }
+    if (declared === 'image/jpg' || declared === 'image/pjpeg') {
+      return 'image/jpeg';
+    }
+
+    const name = String((file && file.name) || '').toLowerCase();
+    if (/\.jpe?g$/.test(name)) {
+      return 'image/jpeg';
+    }
+    if (/\.png$/.test(name)) {
+      return 'image/png';
+    }
+    if (/\.webp$/.test(name)) {
+      return 'image/webp';
+    }
+    return '';
+  }
 
   function showAvatarMessage(kind, text) {
     const message = document.getElementById('avatar-upload-message');
@@ -679,6 +710,8 @@
     const palette =
       kind === 'success'
         ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+        : kind === 'info'
+        ? 'bg-amber-50 text-amber-800 border-amber-200'
         : 'bg-red-50 text-red-700 border-red-200';
 
     message.textContent = text;
@@ -717,13 +750,14 @@
         '<span>Mengunggah</span><span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>';
     } else {
       button.style.opacity = '1';
-      button.disabled = !pendingAvatarFile;
+      button.disabled = false;
       button.innerHTML = '<span>Unggah Foto</span>';
     }
   }
 
   function resetAvatarModal() {
     pendingAvatarFile = null;
+    pendingAvatarMime = null;
     hideAvatarMessage();
 
     const input = document.getElementById('avatar-file-input');
@@ -766,19 +800,22 @@
   function pickAvatarFile() {
     const input = document.getElementById('avatar-file-input');
     if (input) {
+      // Reset dulu supaya memilih file yang sama tetap memicu event change.
+      input.value = '';
       input.click();
     }
   }
 
-  function handleAvatarSelection(event) {
-    const file = event.target.files && event.target.files[0];
-
+  function applyAvatarFile(file) {
     if (!file) {
       return;
     }
 
-    if (!ALLOWED_AVATAR_TYPES.includes(file.type)) {
+    const mime = inferAvatarMimeType(file);
+    if (!mime) {
       pendingAvatarFile = null;
+      pendingAvatarMime = null;
+      resetAvatarInput();
       setAvatarUploading(false);
       showAvatarMessage('error', 'Pilih gambar berformat JPG, PNG, atau WebP.');
       return;
@@ -786,25 +823,63 @@
 
     if (file.size > MAX_AVATAR_BYTES) {
       pendingAvatarFile = null;
+      pendingAvatarMime = null;
+      resetAvatarInput();
       setAvatarUploading(false);
       showAvatarMessage('error', 'Ukuran foto maksimal 5 MB.');
       return;
     }
 
     pendingAvatarFile = file;
+    pendingAvatarMime = mime;
     hideAvatarMessage();
 
     if (previewObjectUrl) {
       URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl = null;
     }
-    previewObjectUrl = URL.createObjectURL(file);
-    setAvatarPreview(previewObjectUrl);
+
+    try {
+      previewObjectUrl = URL.createObjectURL(file);
+      setAvatarPreview(previewObjectUrl);
+    } catch (error) {
+      const reader = new FileReader();
+      reader.onload = function () {
+        setAvatarPreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
     setAvatarUploading(false);
+    showAvatarMessage('info', 'Foto dipilih. Tekan "Unggah Foto" untuk mengunggah.');
+  }
+
+  function handleAvatarSelection(event) {
+    const input = event.target;
+    const file = input.files && input.files[0];
+
+    if (file) {
+      applyAvatarFile(file);
+    }
+  }
+
+  function handleAvatarDrop(event) {
+    event.preventDefault();
+    const transfer = event.dataTransfer;
+    const file =
+      transfer && transfer.files && transfer.files.length > 0
+        ? transfer.files[0]
+        : null;
+
+    if (file) {
+      applyAvatarFile(file);
+    }
   }
 
   async function submitAvatarUpload() {
     if (!pendingAvatarFile) {
-      showAvatarMessage('error', 'Pilih foto terlebih dahulu.');
+      showAvatarMessage('info', 'Pilih foto dari galeri atau penyimpanan perangkat Anda.');
+      pickAvatarFile();
       return;
     }
 
@@ -821,7 +896,11 @@
 
     try {
       const form = new FormData();
-      form.append('avatar', pendingAvatarFile, pendingAvatarFile.name || 'avatar.jpg');
+      const uploadBlob =
+        pendingAvatarFile.type === pendingAvatarMime
+          ? pendingAvatarFile
+          : pendingAvatarFile.slice(0, pendingAvatarFile.size, pendingAvatarMime);
+      form.append('avatar', uploadBlob, pendingAvatarFile.name || 'avatar.jpg');
 
       let response;
       try {
@@ -996,6 +1075,14 @@
   document.getElementById('avatar-pick-btn').addEventListener('click', pickAvatarFile);
   document.getElementById('avatar-file-input').addEventListener('change', handleAvatarSelection);
   document.getElementById('avatar-upload-btn').addEventListener('click', submitAvatarUpload);
+
+  const avatarDropZone = document.getElementById('avatar-modal');
+  if (avatarDropZone) {
+    avatarDropZone.addEventListener('dragover', function (event) {
+      event.preventDefault();
+    });
+    avatarDropZone.addEventListener('drop', handleAvatarDrop);
+  }
   document.getElementById('login-prompt-btn').addEventListener('click', requestLogin);
   document.getElementById('profile-form').addEventListener('submit', handleProfileSubmit);
 
